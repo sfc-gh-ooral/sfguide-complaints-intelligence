@@ -28,36 +28,21 @@ Northwind Bank. The brand, palette and layout are described in [docs/DESIGN.md](
 | Regulatory view | Compliance | The internal taxonomy rolled up to a regulator-style product and issue list, with CSV export, and the activity log of every decision |
 | Ask the data | Anyone on the team | Questions answered by a Cortex Agent that writes SQL with Cortex Analyst over a semantic view; the answer streams in and cites the semantic view and its SQL |
 
-**Stories on this synthetic data set** (details in [data/README.md](data/README.md)):
+The synthetic data carries four planted stories (an overdraft-fee spike, fair-lending allegations,
+escrow deadlines, and repeat complaints across channels); see [data/README.md](data/README.md).
 
-1. **Overdraft fees after an app update.** Overdraft or NSF fee complaints on deposits rise from 86 in
-   week 2 to 957 in week 3. The `AI_AGG` summary names the mobile app update (version 7.2) and its
-   balance display as the common cause, and the manager opens an issue for Digital Banking.
-2. **Fair-lending allegations.** 27 complaints allege discrimination (age, sex, national origin,
-   disability, public assistance, redlining). `AI_CLASSIFY` flags all 27 for fair-lending review on
-   this data set; the analyst routes them before responding.
-3. **Escrow deadlines.** 66 open mortgage escrow complaints are due within three days of the business
-   date, 24% of that theme's open complaints, the highest share of any theme.
-4. **The same customer, several channels.** `AI_EMBED` similarity within the same customer and AI
-   subcategory flags 55 complaints as repeats of an earlier complaint from the same customer, sent
-   through different channels (the Duplicates view on this data set).
+## How it works
 
-## Snowflake capabilities used (all run in Live mode)
+- **Classified once, as complaints land.** The `CI.COMPLAINT_AI` Dynamic Table runs `AI_CLASSIFY`,
+  `AI_SENTIMENT`, and `AI_EMBED` incrementally; `CI.DUPLICATE_PAIRS` finds repeats by similarity.
+- **One view for every screen.** `CI.COMPLAINTS_V` joins AI labels, taxonomy, workflow updates, and
+  deadlines; `CI.COMPLAINTS_SV` and `CI.COMPLAINTS_AGENT` answer questions over it.
+- **People decide, AI assists.** `AI_REDACT`, `AI_AGG`, and `AI_COMPLETE` mask, summarize, and draft;
+  every decision is recorded in `CI.ACTIVITY_LOG`.
+- **Split data layer.** Screens read through `lib/ci-data.ts`: bundled JSON in Sample mode, `app/api/data`
+  in Live mode.
 
-| Capability | Where |
-| --- | --- |
-| `AI_CLASSIFY` | `CI.COMPLAINT_AI` Dynamic Table: one subcategory from a 20-label taxonomy, and multi-label regulatory flags (UDAAP, Fair lending, Servicing) |
-| `AI_SENTIMENT` | `CI.COMPLAINT_AI`: overall sentiment per complaint |
-| `AI_EMBED` + `VECTOR_COSINE_SIMILARITY` | `CI.COMPLAINT_AI` embeddings (`snowflake-arctic-embed-m-v1.5`) and the `CI.DUPLICATE_PAIRS` Dynamic Table |
-| Dynamic Tables (incremental refresh) | `CI.COMPLAINT_AI` classifies each new complaint as it lands (`TARGET_LAG = '1 hour'`) |
-| `AI_REDACT` | Masks PII on the complaint detail screen and in theme quotes; results cached in `CI.REDACTIONS` |
-| `AI_AGG` | Root-cause summary for a theme's peak week, cached in `CI.THEME_INSIGHTS` |
-| `AI_COMPLETE` | Response draft from the masked text (default model `llama3.3-70b`), saved in `CI.RESPONSE_DRAFTS` |
-| Semantic view + Cortex Analyst + Cortex Agents | `CI.COMPLAINTS_SV` and `CI.COMPLAINTS_AGENT`, called with `SNOWFLAKE.CORTEX.DATA_AGENT_RUN` |
-| Git repository + `COPY FILES` | `setup.sql` loads the synthetic CSVs from this public repository |
-
-`AI_SUMMARIZE_AGG` and masking policies are not used: `AI_AGG` writes the theme summaries, and PII is
-masked with `AI_REDACT` instead of a policy.
+For the architecture, KPI definitions, and how to adapt the pack with Cortex Code, see [BUILD-GUIDE.md](BUILD-GUIDE.md).
 
 ## Prerequisites
 
@@ -166,9 +151,12 @@ rows. Delete `.env.local` and your key if you created one only for this example.
 - "Map my complaint tables to `SRC.COMPLAINTS` and propose least-privilege access so analysts only see
   `AI_REDACT` output."
 
+For the full walkthrough, see [Build it with CoCo](BUILD-GUIDE.md#build-it-with-coco).
+
 ## Project layout
 
 ```
+BUILD-GUIDE.md  Architecture, KPIs, and how to adapt the pack
 app/            Next.js screens and the /api/data route
 components/     Shell, Sample/Live switch, staged AI progress, shared UI
 lib/            Data interface, live (Snowflake) and sample sources, theme rules
