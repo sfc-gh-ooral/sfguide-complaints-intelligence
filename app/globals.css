@@ -82,7 +82,7 @@ body { margin: 0; background: var(--canvas); color: var(--ink); font-family: var
   .card { background: var(--paper); border: 1px solid var(--rule); border-radius: 10px; box-shadow: var(--shadow); }
   .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 14px 16px 0; }
   .card-title { font-family: var(--serif); font-size: 15px; font-weight: 600; }
-  .eyebrow { font-size: 10.5px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+  .eyebrow { font-size: 11px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
   .docket { border-bottom: 1px solid var(--rule); padding-bottom: 14px; }
   .docket h1 { font-family: var(--serif); font-size: 28px; line-height: 1.15; font-weight: 600; letter-spacing: -.01em; margin: 0; }
   .tally-rule { height: 10px; background: repeating-linear-gradient(90deg, var(--brand) 0 2px, transparent 2px 7px); opacity: .5; width: 46px; transform: skewX(-12deg); }
@@ -103,6 +103,7 @@ body { margin: 0; background: var(--canvas); color: var(--ink); font-family: var
   .btn-ai { color: var(--signal); border-color: color-mix(in srgb, var(--signal) 40%, var(--rule)); background: var(--signal-soft); }
   .btn-ai:hover { background: color-mix(in srgb, var(--signal) 18%, var(--paper)); }
   .input { background: var(--paper); color: var(--ink); border: 1px solid var(--rule); border-radius: 7px; padding: 6px 10px; font-size: 13px; min-width: 0; font-family: inherit; }
+  .input::placeholder { color: var(--muted); opacity: 1; }
   .btn:focus-visible, a:focus-visible, select:focus-visible, textarea:focus-visible, input:focus-visible, button:focus-visible, th:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
   .seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; border-radius: 8px; background: var(--paper-2); }
   .seg button { padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; color: var(--ink-2); cursor: pointer; white-space: nowrap; }
@@ -111,7 +112,7 @@ body { margin: 0; background: var(--canvas); color: var(--ink); font-family: var
 
   /* Tables */
   table.ledger { border-collapse: collapse; width: 100%; font-size: 13px; }
-  table.ledger th { text-align: left; font-weight: 700; color: var(--muted); font-size: 10.5px; text-transform: uppercase; letter-spacing: .07em; padding: 8px 10px; background: var(--paper-2); border-bottom: 1px solid var(--rule); white-space: nowrap; }
+  table.ledger th { text-align: left; font-weight: 700; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .07em; padding: 8px 10px; background: var(--paper-2); border-bottom: 1px solid var(--rule); white-space: nowrap; }
   table.ledger th.sortable { cursor: pointer; user-select: none; }
   table.ledger th.sortable:hover { color: var(--ink); }
   table.ledger td { padding: 9px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
@@ -127,13 +128,13 @@ body { margin: 0; background: var(--canvas); color: var(--ink); font-family: var
   /* AI */
   .ai-panel { border: 1px solid color-mix(in srgb, var(--signal) 35%, var(--rule)); background: linear-gradient(180deg, var(--signal-soft), var(--paper) 70%); border-radius: 10px; padding: 14px; }
   .ledger-steps li { display: flex; gap: 10px; align-items: center; font-size: 12.5px; padding: 3px 0; transition: opacity .25s ease, color .25s ease; }
-  .ledger-steps li.todo { opacity: .4; }
+  .ledger-steps li.todo { color: var(--muted); }
   .ledger-steps li.active { font-weight: 700; color: var(--ink); }
   .ledger-steps li.done { color: var(--ink-2); }
   .progress { height: 3px; border-radius: 3px; background: var(--paper-2); overflow: hidden; }
   .progress span { display: block; height: 100%; background: var(--signal); transition: width .2s linear; }
   .caret::after { content: "▍"; color: var(--signal); animation: blink 1s steps(2) infinite; margin-left: 1px; }
-  .cite { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 16px; padding: 0 4px; margin: 0 1px; border-radius: 4px; font-size: 10px; font-weight: 700; vertical-align: 1px; background: var(--signal-soft); color: var(--signal); text-decoration: none; }
+  .cite { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 16px; padding: 0 4px; margin: 0 1px; border-radius: 4px; font-size: 11px; font-weight: 700; vertical-align: 1px; background: var(--signal-soft); color: var(--signal); text-decoration: none; }
 
   /* Skeletons */
   .skel { border-radius: 6px; background: linear-gradient(90deg, var(--paper-2) 25%, color-mix(in srgb, var(--paper-2) 50%, var(--paper)) 50%, var(--paper-2) 75%); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; }

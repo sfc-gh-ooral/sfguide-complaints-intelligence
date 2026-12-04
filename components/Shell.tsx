@@ -36,7 +36,7 @@ export default function Shell({ children }: { children: ReactNode }) {
         <div className="max-w-[1360px] mx-auto px-4 md:px-8 flex items-center gap-4 md:gap-8 min-h-[56px]">
           <Link href="/" className="flex items-center gap-2.5 no-underline shrink-0" aria-label="Tallowmark Complaints Desk, overview">
             <LogoMark />
-            <span className="leading-tight hidden sm:block"><span className="serif font-semibold text-[15px] block">Tallowmark</span><span className="text-[10.5px] muted block">Complaints Desk · Northwind Bank</span></span>
+            <span className="leading-tight hidden sm:block"><span className="serif font-semibold text-[15px] block">Tallowmark</span><span className="text-[11px] muted block">Complaints Desk · Northwind Bank</span></span>
           </Link>
           <nav className="hidden lg:flex items-center gap-6 self-stretch" aria-label="Sections">
             {NAV.map(({ href, label }) => <Link key={href} href={href} className="tab flex items-center" aria-current={active(href) ? 'page' : undefined}>{label}</Link>)}
@@ -44,7 +44,7 @@ export default function Shell({ children }: { children: ReactNode }) {
           <div className="ml-auto flex items-center gap-2"><ModeChip /></div>
           <div className="chip hidden md:inline-flex" title="Synthetic user">
             <span className="avatar" aria-hidden>RC</span>
-            <span className="leading-tight"><span className="text-xs font-semibold block">Rina Castellano</span><span className="text-[10.5px] muted block">Complaints analyst</span></span>
+            <span className="leading-tight"><span className="text-xs font-semibold block">Rina Castellano</span><span className="text-[11px] muted block">Complaints analyst</span></span>
           </div>
         </div>
         <nav className="lg:hidden flex gap-5 overflow-x-auto no-scrollbar px-4 md:px-8 border-t" style={{ borderColor: 'var(--rule)' }} aria-label="Sections">

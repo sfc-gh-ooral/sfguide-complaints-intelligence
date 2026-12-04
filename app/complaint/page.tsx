@@ -103,14 +103,20 @@ function Detail({ id }: { id: string }) {
               )}
           </Card>
           <Card eyebrow="Same customer" title="Other complaints from this customer" pad={false} right={<PoweredBy>AI_EMBED + VECTOR_COSINE_SIMILARITY</PoweredBy>}>
-            {c.related.length ? (
-              <div className="overflow-x-auto"><table className="ledger min-w-[560px]">
+            {c.related.length ? (<>
+              <ul className="md:hidden">{c.related.map((r) => (
+                <li key={r.complaint_id} className="px-4 py-2.5 border-b text-sm" style={{ borderColor: 'var(--rule)' }}>
+                  <div className="flex items-baseline justify-between gap-2"><Link className="font-semibold hover:underline tabular" href={`/complaint?id=${r.complaint_id}`}>{r.complaint_id}</Link><span className="text-xs muted tabular">{day(r.received_date)} · {r.channel}</span></div>
+                  <div className="mt-0.5">{r.subcategory}</div>
+                  <div className="flex flex-wrap gap-1 mt-1"><StatusTag s={r.status} />{r.similarity != null ? <Tag tone="warn">{r.similarity.toFixed(2)} · likely duplicate</Tag> : <span className="muted text-xs">Different issue</span>}</div>
+                </li>))}</ul>
+              <div className="hidden md:block overflow-x-auto"><table className="ledger min-w-[560px]">
                 <thead><tr><th scope="col">Complaint</th><th scope="col">Received</th><th scope="col">Channel</th><th scope="col">AI subcategory</th><th scope="col">Status</th><th scope="col">Similarity</th></tr></thead>
                 <tbody>{c.related.map((r) => <tr key={r.complaint_id}>
                   <td><Link className="font-semibold hover:underline tabular" href={`/complaint?id=${r.complaint_id}`}>{r.complaint_id}</Link></td><td className="tabular">{day(r.received_date)}</td><td>{r.channel}</td><td>{r.subcategory}</td><td><StatusTag s={r.status} /></td>
                   <td>{r.similarity != null ? <Tag tone="warn">{r.similarity.toFixed(2)} · likely duplicate</Tag> : <span className="muted text-xs">Different issue</span>}</td></tr>)}</tbody>
               </table></div>
-            ) : <p className="text-sm muted p-4">No other complaints from this customer in the six-week window.</p>}
+            </>) : <p className="text-sm muted p-4">No other complaints from this customer in the six-week window.</p>}
           </Card>
         </div>
 
