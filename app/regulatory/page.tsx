@@ -72,7 +72,24 @@ export default function RegulatoryPage() {
           </div>
         </Card>
         <Card eyebrow="Taxonomy mapping" title="Complaints by regulator product and issue" className="lg:col-span-2" pad={false}>
-          <div className="overflow-x-auto"><table className="ledger min-w-[680px]">
+          {/* Phones: one stacked item per issue, so complaints, open, high-risk and on-time stay visible. */}
+          <div className="md:hidden">{byProduct.map((g) => (
+            <section key={g.p} aria-label={g.p}>
+              <button className="flex items-center gap-2 w-full text-left font-semibold px-4 py-2.5 border-b" style={{ background: 'var(--paper-2)', borderColor: 'var(--rule)' }} onClick={() => toggle(g.p)} aria-expanded={!closed.has(g.p)}>
+                <ChevronDown className={`w-4 h-4 shrink-0 transition-transform ${closed.has(g.p) ? '-rotate-90' : ''}`} aria-hidden />
+                <span className="serif">{g.p}</span><span className="muted text-xs font-normal tabular ml-auto">{n(g.complaints)} · {n(g.open)} open</span>
+              </button>
+              {!closed.has(g.p) && <ul>{g.rows.map((r) => (
+                <li key={g.p + r.subcategory} className="px-4 py-2.5 border-b text-sm" style={{ borderColor: 'var(--rule)' }}>
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="min-w-0">{r.regulator_issue}<span className="block text-xs text-2">{r.subcategory}</span></span>
+                    {r.on_time_rate == null ? <span className="muted">—</span> : <Tag tone={r.on_time_rate < 0.9 ? 'warn' : 'good'}>{pct(r.on_time_rate, 0)} on time</Tag>}
+                  </div>
+                  <div className="text-xs muted tabular mt-1">{n(r.complaints)} complaints · {n(r.open)} open · {n(r.high_risk)} high-risk</div>
+                </li>))}</ul>}
+            </section>))}
+          </div>
+          <div className="hidden md:block overflow-x-auto"><table className="ledger min-w-[680px]">
             <thead><tr><th scope="col">Regulator issue</th><th scope="col">Internal subcategory</th><th scope="col" className="!text-right">Complaints</th><th scope="col" className="!text-right">Open</th><th scope="col" className="!text-right">High-risk</th><th scope="col" className="!text-right">On time</th></tr></thead>
             <tbody>{byProduct.map((g) => (
               <Fragment key={g.p}>
@@ -94,12 +111,18 @@ export default function RegulatoryPage() {
       </div>
 
       <Card eyebrow="Evidence" title="Activity log" pad={false} right={log.data && <SourceBadge p={log.data} />}>
-        {log.error ? <div className="p-4"><ErrorBox error={log.error} /></div> : !log.data ? <TableSkeleton rows={4} /> : log.data.items.length ? (
-          <div className="overflow-x-auto"><table className="ledger min-w-[640px]">
+        {log.error ? <div className="p-4"><ErrorBox error={log.error} /></div> : !log.data ? <TableSkeleton rows={4} /> : log.data.items.length ? (<>
+          <ul className="md:hidden">{log.data.items.map((a, i) => (
+            <li key={i} className="px-4 py-2.5 border-b text-sm" style={{ borderColor: 'var(--rule)' }}>
+              <div className="flex items-baseline justify-between gap-2"><span className="font-semibold">{a.action}</span><span className="text-xs muted tabular shrink-0">{stamp(a.ts)}</span></div>
+              <div className="text-xs text-2 mt-0.5 tabular">{a.actor} · {a.object_type} {a.object_id}{a.ai_assisted && <> <Tag tone="info">AI-assisted</Tag></>}</div>
+              {a.detail && <div className="text-xs text-2 mt-0.5">{a.detail}</div>}
+            </li>))}</ul>
+          <div className="hidden md:block overflow-x-auto"><table className="ledger min-w-[640px]">
             <thead><tr><th scope="col">When</th><th scope="col">Who</th><th scope="col">Action</th><th scope="col">Object</th><th scope="col">Detail</th></tr></thead>
             <tbody>{log.data.items.map((a, i) => <tr key={i}><td className="whitespace-nowrap tabular">{stamp(a.ts)}</td><td>{a.actor}</td><td className="whitespace-nowrap">{a.action}{a.ai_assisted && <> <Tag tone="info">AI-assisted</Tag></>}</td><td className="tabular">{a.object_type} {a.object_id}</td><td className="text-xs text-2">{a.detail}</td></tr>)}</tbody>
           </table></div>
-        ) : <Empty title="No decisions recorded yet">Routing, resolving and opening issues are recorded here with the user and time.</Empty>}
+        </>) : <Empty title="No decisions recorded yet">Routing, resolving and opening issues are recorded here with the user and time.</Empty>}
       </Card>
     </div>
   );

@@ -80,6 +80,11 @@ export default function ThemesPage() {
   const [rev, setRev] = useState(0);
   const { data: d, error } = useAsync(() => data.themes(), [rev], true);
   const [sel, setSel] = useState<string>();
+  // Below lg the insight sits under the list, so bring it into view when a theme is picked.
+  const pick = (id: string) => {
+    setSel(id);
+    if (window.matchMedia('(max-width: 1023px)').matches) requestAnimationFrame(() => document.getElementById('theme-insight')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  };
   if (error) return <ErrorBox error={error} />;
   if (!d) return <ScreenSkeleton label="Grouping complaints into themes" tiles={0} />;
   const top = d.themes.slice(0, 12);
@@ -100,14 +105,31 @@ export default function ThemesPage() {
       )}
       <div className="grid lg:grid-cols-5 gap-4 items-start">
         <Card eyebrow="Six weeks at a glance" title="Theme heatmap" className="lg:col-span-3" pad={false}>
-          <div className="overflow-x-auto">
+          {/* Phones: each theme stacks its six weekly cells under the name, with peak rise and issues beside it. */}
+          <ul className="md:hidden">{top.map((t) => {
+            const on = t.theme_id === current?.theme_id;
+            return (
+              <li key={t.theme_id} className="border-b" style={{ borderColor: 'var(--rule)' }}>
+                <button className={`block w-full text-left text-sm px-4 py-3 ${on ? 'bg-brand-soft' : ''}`} aria-pressed={on} onClick={() => pick(t.theme_id)}>
+                  <span className="flex items-start justify-between gap-2">
+                    <span className="min-w-0"><span className="font-semibold block">{t.subcategory}</span><span className="text-[11px] muted">{t.product} · {n(t.total)} total</span></span>
+                    <span className="flex flex-wrap justify-end gap-1 shrink-0">{t.peakWeek ? <Tag tone={t.peakGrowth >= 0.5 ? 'warn' : 'muted'}>{growthLabel(t.peakGrowth)} · wk {t.peakWeek}</Tag> : null}{t.issues ? <Tag tone="good">{t.issues} open</Tag> : null}</span>
+                  </span>
+                  <span className="grid grid-cols-6 gap-1 mt-2" aria-label={`Weekly complaints: ${t.weekly.join(', ')}`}>{t.weekly.map((v, i) => {
+                    const a = v / max;
+                    return <span key={i} className="rounded text-[11px] tabular text-center py-1 font-semibold" aria-hidden style={{ background: `color-mix(in srgb, var(--brand) ${Math.round(8 + a * 80)}%, var(--paper))`, color: a > 0.58 ? 'var(--on-brand)' : 'var(--ink)' }}>{n(v)}</span>;
+                  })}</span>
+                </button>
+              </li>);
+          })}</ul>
+          <div className="hidden md:block overflow-x-auto">
             <table className="ledger min-w-[640px]">
               <thead><tr><th scope="col">Theme</th>{d.weeks.map((w) => <th key={w.week} scope="col" className="!text-center">Wk {w.week}</th>)}<th scope="col" className="!text-right">Peak rise</th><th scope="col">Issues</th></tr></thead>
               <tbody>{top.map((t) => {
                 const on = t.theme_id === current?.theme_id;
                 return (
-                  <tr key={t.theme_id} className={`click ${on ? 'sel' : ''}`} onClick={() => setSel(t.theme_id)} aria-selected={on}>
-                    <td><button className="font-semibold text-left hover:underline" onClick={(e) => { e.stopPropagation(); setSel(t.theme_id); }}>{t.subcategory}</button><div className="text-[11px] muted">{t.product} · {n(t.total)} total</div></td>
+                  <tr key={t.theme_id} className={`click ${on ? 'sel' : ''}`} onClick={() => pick(t.theme_id)} aria-selected={on}>
+                    <td><button className="font-semibold text-left hover:underline" onClick={(e) => { e.stopPropagation(); pick(t.theme_id); }}>{t.subcategory}</button><div className="text-[11px] muted">{t.product} · {n(t.total)} total</div></td>
                     {t.weekly.map((v, i) => {
                       const a = v / max;
                       return <td key={i} className="!p-1"><div className="rounded text-[11px] tabular text-center py-1.5 font-semibold" title={`Week ${i + 1}: ${n(v)}`}
@@ -120,7 +142,7 @@ export default function ThemesPage() {
             </table>
           </div>
         </Card>
-        <div className="lg:col-span-2 min-w-0 lg:sticky lg:top-[72px]">{current && <Insight key={current.theme_id} t={current} onIssue={() => setRev((x) => x + 1)} />}</div>
+        <div id="theme-insight" className="lg:col-span-2 min-w-0 lg:sticky lg:top-[72px] scroll-mt-28">{current && <Insight key={current.theme_id} t={current} onIssue={() => setRev((x) => x + 1)} />}</div>
       </div>
     </div>
   );

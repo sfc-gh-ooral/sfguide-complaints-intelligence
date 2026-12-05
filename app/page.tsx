@@ -62,7 +62,7 @@ export default function OverviewPage() {
                 <XAxis dataKey="label" tick={AXIS} axisLine={false} tickLine={false} />
                 <YAxis tick={AXIS} axisLine={false} tickLine={false} width={44} />
                 <Tooltip content={<ChartTip />} labelFormatter={(l, p) => `${l} · from ${day(String(p?.[0]?.payload?.start ?? ''))}`} />
-                <Legend verticalAlign="top" align="left" iconType="square" wrapperStyle={{ fontSize: 12, paddingBottom: 8 }} />
+                <Legend verticalAlign="top" align="left" iconType="square" wrapperStyle={{ fontSize: 12, paddingBottom: 8 }} formatter={(v) => <span style={{ color: 'var(--ink-2)' }}>{v}</span>} />
                 <ReferenceLine x="Wk 3" stroke="var(--amber)" strokeDasharray="4 3" label={{ value: 'App update', position: 'insideTopRight', fill: 'var(--amber)', fontSize: 11 }} />
                 {PRODUCTS.map((p) => <Area key={p} dataKey={p} stackId="a" type="monotone" stroke={PRODUCT_COLORS[p]} fill={PRODUCT_COLORS[p]} fillOpacity={0.78} strokeWidth={1.5} />)}
               </AreaChart>
