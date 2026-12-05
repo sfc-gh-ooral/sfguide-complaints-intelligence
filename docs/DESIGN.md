@@ -76,12 +76,14 @@ meet WCAG AA (4.5:1) on `--paper`; the burgundy and teal were picked darker than
 
 Medium-high, tuned for analysts who scan hundreds of rows a day (values from `app/globals.css`):
 
-- Tables (`table.ledger`): 13 px text, 9 px × 10 px cell padding, 10.5 px uppercase headers,
+- Tables (`table.ledger`): 13 px text, 9 px × 10 px cell padding, 11 px uppercase headers,
   tabular numerals, hover and selected rows marked with a 3 px burgundy left rule.
 - Cards: 10 px radius, 14–16 px padding; KPI tiles 14 × 16 px padding with 30 px serif values.
 - Controls: 13 px buttons and inputs with 6–7 px vertical padding; 12 px segmented toggles.
 - Page: max width 1360 px, 16 px side padding on phones and 32 px on desktop. At 390 px the grid
-  collapses to one column and wide tables scroll inside their card.
+  collapses to one column. Below `md` (768 px) the complaint table, theme heatmap, regulatory mapping,
+  activity log and same-customer table become stacked lists, so deadlines, flags, peak rise and
+  on-time rates never hide behind horizontal scroll. From `md` they are the `table.ledger` tables.
 
 ### Charts
 
@@ -119,3 +121,17 @@ What this pack avoids:
 
 AA contrast for all text; focus rings in `--signal`; tables use `th scope`; the drawer traps focus,
 closes on Escape and returns focus; every chart and screenshot has text that states what it shows.
+
+- **Smallest text is 11 px** (eyebrows, table headers, citation chips, the header sub-labels). Nothing
+  below.
+- **Clickable rows** keep a real `<button>` or `<Link>` inside (the complaint ID or theme name), so
+  the row's mouse handler is never the only way in. Phone list items are whole buttons or links.
+  Sortable headers are focusable and sort on Enter or Space.
+- **Dialogs:** the quick-view drawer and the Live setup dialog both move focus in, close on Escape,
+  and return focus to what opened them.
+- **Contrast:** placeholders and pending reasoning steps use `--muted` (no opacity fade); chart
+  legend text uses `--ink-2` with the series color only on the swatch, because ochre `--c3` is a
+  fill color and fails as text.
+- **Checks before a PR:** run the rendered detector at 1440x900 and 390x844, walk Overview, Queue
+  (with the drawer), a case file, Themes and Regulatory at both sizes using the keyboard once, and
+  confirm no horizontal page scroll at 390. Then `npm run build:example && npm run capture`.

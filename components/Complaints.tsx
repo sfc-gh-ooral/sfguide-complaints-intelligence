@@ -46,7 +46,33 @@ export function ComplaintTable({ rows, compact = false, onSelect, selected }: { 
   const cols = COLS.filter((c) => !(compact && c.compact === false));
   const toggle = (k: Key) => setSort((s) => (s.k === k ? { k, dir: (s.dir * -1) as 1 | -1 } : { k, dir: k === 'flags' ? -1 : 1 }));
   return (
-    <div className="overflow-x-auto">
+    <>
+    {/* Phones: one stacked item per complaint, so flags, status and the deadline never hide behind scroll. */}
+    <ul className="md:hidden">
+      {sorted.map((r) => {
+        const body = (
+          <>
+            <span className="flex items-baseline justify-between gap-2">
+              <span className="font-semibold tabular">{r.complaint_id}</span>
+              <span className="text-xs muted tabular">{day(r.received_date)} · {r.channel}</span>
+            </span>
+            <span className="block text-sm mt-0.5">{r.subcategory} <span className="text-xs muted">· {r.product}</span></span>
+            {r.duplicate_of && <span className="block text-[11px] muted">Likely repeat of {r.duplicate_of}</span>}
+            <span className="flex flex-wrap items-center gap-1 mt-1.5"><DueTag r={r} /><StatusTag s={r.status} />{r.flags.length > 0 && <FlagTags flags={r.flags} />}{!compact && <SentimentTag s={r.sentiment} />}</span>
+            {r.routed_to && <span className="block text-[11px] muted mt-0.5">{r.routed_to}</span>}
+          </>
+        );
+        const cls = `block w-full text-left text-sm px-4 py-3 border-b no-underline ${selected === r.complaint_id ? 'bg-brand-soft' : ''}`;
+        return (
+          <li key={r.complaint_id} style={{ borderColor: 'var(--rule)' }}>
+            {onSelect
+              ? <button className={cls} style={{ borderColor: 'var(--rule)' }} onClick={() => onSelect(r)}>{body}</button>
+              : <Link className={cls} style={{ borderColor: 'var(--rule)' }} href={`/complaint?id=${r.complaint_id}`}>{body}</Link>}
+          </li>
+        );
+      })}
+    </ul>
+    <div className="hidden md:block overflow-x-auto">
       <table className="ledger min-w-[780px]">
         <thead><tr>{cols.map((c) => {
           const on = sort.k === c.key;
@@ -76,5 +102,6 @@ export function ComplaintTable({ rows, compact = false, onSelect, selected }: { 
         </tbody>
       </table>
     </div>
+    </>
   );
 }

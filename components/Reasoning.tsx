@@ -46,7 +46,7 @@ export function Reasoning({ kind, steps: custom }: { kind: ReasoningKind; steps?
           return (
             <li key={s} className={state}>
               {state === 'done' ? <Check className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--ok)' }} aria-hidden />
-                : <span className="w-3.5 h-3.5 shrink-0 grid place-items-center text-[9px] font-bold rounded-full border tabular" style={{ borderColor: state === 'active' ? 'var(--signal)' : 'var(--rule)', color: state === 'active' ? 'var(--signal)' : 'var(--muted)' }} aria-hidden>{i + 1}</span>}
+                : <span className="w-4 h-4 shrink-0 grid place-items-center text-[11px] leading-none font-bold rounded-full border tabular" style={{ borderColor: state === 'active' ? 'var(--signal)' : 'var(--rule)', color: state === 'active' ? 'var(--signal)' : 'var(--muted)' }} aria-hidden>{i + 1}</span>}
               <span>{s}</span>
             </li>
           );
