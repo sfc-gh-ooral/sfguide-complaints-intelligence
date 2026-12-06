@@ -3,8 +3,9 @@
 // Header Live/Sample switch. Live needs a Snowflake connection on the server; without one,
 // switching to Live opens setup steps instead (the app never asks for credentials in the browser).
 import { Database, FlaskConical, X } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { HOSTED_EXAMPLE } from '@/lib/hosted';
+import { useDialogKeys } from '@/lib/use-dialog-keys';
 import { type Mode, preferSample, setPreferredMode } from '@/lib/mode';
 
 const REPO = 'https://github.com/sfc-gh-ooral/sfguide-complaints-intelligence';
@@ -19,16 +20,7 @@ export function ModeChip() {
     if (HOSTED_EXAMPLE) return done(false);
     fetch('/api/mode').then((r) => r.json()).then((j) => done(j.mode === 'live')).catch(() => done(false));
   }, []);
-  // Setup dialog: focus the close button, close on Escape, and return focus to the switch.
-  const closeRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    if (!help) return;
-    const back = document.activeElement as HTMLElement | null;
-    closeRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setHelp(false); };
-    window.addEventListener('keydown', onKey);
-    return () => { window.removeEventListener('keydown', onKey); back?.focus?.(); };
-  }, [help]);
+  useDialogKeys(help, () => setHelp(false));
   if (!mode) return null;
 
   const choose = (next: Mode) => {
@@ -60,7 +52,7 @@ export function ModeChip() {
             onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between gap-3 mb-3">
               <h2 id="live-help-title" className="serif text-lg font-semibold">Connect Snowflake to use Live mode</h2>
-              <button ref={closeRef} className="btn !px-2" onClick={() => setHelp(false)} aria-label="Close"><X className="w-4 h-4" /></button>
+              <button className="btn !px-2" onClick={() => setHelp(false)} aria-label="Close"><X className="w-4 h-4" /></button>
             </div>
             {HOSTED_EXAMPLE ? (
               <p className="text-sm text-2">This hosted example runs only on synthetic data in your browser. To use Live mode,

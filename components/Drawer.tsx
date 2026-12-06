@@ -4,7 +4,6 @@
 // Escape closes it, focus moves in on open and back to the row on close.
 import { ArrowRight, ShieldAlert, X } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { DueTag, FlagTags, SentimentTag, StatusTag } from '@/components/Complaints';
 import { dayLong } from '@/components/fmt';
@@ -13,33 +12,19 @@ import { ErrorBox } from '@/components/Status';
 import { PoweredBy, SampleAiBadge, Skeleton, SourceBadge } from '@/components/ui';
 import { useAsync } from '@/components/useAsync';
 import { data } from '@/lib/client';
+import { useDialogKeys } from '@/lib/use-dialog-keys';
 import type { ComplaintRow } from '@/lib/types';
 
 export function ComplaintDrawer({ row, onClose }: { row: ComplaintRow; onClose: () => void }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const back = useRef<Element | null>(null);
   const d = useAsync(() => data.complaint(row.complaint_id), [row.complaint_id]);
   const red = useAsync(() => data.redact(row.complaint_id), [row.complaint_id]);
-  useEffect(() => {
-    back.current = document.activeElement; ref.current?.focus();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-      if (e.key === 'Tab' && ref.current) { // keep focus inside the drawer
-        const f = ref.current.querySelectorAll<HTMLElement>('a,button,textarea,select,input');
-        if (!f.length) return;
-        if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
-        else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => { window.removeEventListener('keydown', onKey); (back.current as HTMLElement | null)?.focus?.(); };
-  }, [onClose]);
+  useDialogKeys(true, onClose);
   const c = d.data?.complaint;
 
   return createPortal(
     <>
       <div className="scrim" onClick={onClose} aria-hidden />
-      <div ref={ref} tabIndex={-1} className="drawer outline-none" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+      <div tabIndex={-1} className="drawer outline-none" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
         <div className="sticky top-0 z-10 flex items-start gap-3 px-5 py-4 border-b" style={{ background: 'var(--paper)', borderColor: 'var(--rule)' }}>
           <div className="min-w-0">
             <div className="eyebrow">Quick view · {row.product} · {row.channel}</div>
